@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SRM HOTEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07080f;--surface:#0d0e1a;--card:#111224;--border:#1e2038;
+  --gold:#d4a847;--gold2:#f0c96a;--text:#f4f4fb;--muted:#6a6c8a;
+  --success:#3dd68c;--danger:#f05c6e;--blue:#4a8fff;--purple:#a06aff;
+}
+body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(212,168,71,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(74,143,255,0.06) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;background:rgba(7,8,15,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;height:76px;}
+.logo{display:flex;align-items:center;gap:14px;}
+.logo img{height:48px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(212,168,71,0.3));}
+.logo-info{}
+.logo-name{font-family:'Montserrat',sans-serif;font-size:1.2rem;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:0.55rem;font-weight:500;letter-spacing:0.28em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;}
+nav button{background:transparent;border:none;color:var(--muted);font-family:'Montserrat',sans-serif;font-size:0.68rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.5rem 1.1rem;cursor:pointer;border-radius:10px;transition:all 0.25s;}
+nav button:hover{color:var(--text);background:var(--border);}
+nav button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07080f;box-shadow:0 2px 14px rgba(212,168,71,0.4);}
+
+main{max-width:1200px;margin:0 auto;padding:3rem 2rem;position:relative;z-index:1;}
+.section{display:none;animation:fadeUp 0.4s ease;}
+.section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.page-title{margin-bottom:2.5rem;}
+.page-title h2{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:700;color:var(--text);letter-spacing:0.02em;line-height:1.15;}
+.page-title h2 em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.gold-line{width:48px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:0.7rem 0;border-radius:2px;}
+.page-title p{font-size:0.72rem;font-weight:500;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;}
+
+/* STATS */
+.stats-bar{display:flex;gap:1rem;margin-bottom:2.5rem;flex-wrap:wrap;}
+.stat-card{flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.6rem;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.stat-card:hover{transform:translateY(-3px);border-color:rgba(212,168,71,0.3);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+.stat-val{font-family:'Montserrat',sans-serif;font-size:1.9rem;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-0.02em;}
+.stat-lbl{font-size:0.6rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:0.5rem;}
+
+/* ROOMS */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem;}
+.room-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;position:relative;transition:all 0.3s;cursor:default;}
+.room-card:hover{transform:translateY(-5px);border-color:rgba(212,168,71,0.35);box-shadow:0 24px 48px rgba(0,0,0,0.5);}
+
+/* room image */
+.room-img{width:100%;height:180px;object-fit:cover;display:block;transition:transform 0.4s;}
+.room-card:hover .room-img{transform:scale(1.04);}
+.room-img-wrap{overflow:hidden;position:relative;}
+.room-img-wrap::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--card));}
+
+.room-body{padding:1.5rem;}
+.room-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;z-index:2;}
+.room-card.standard::before{background:linear-gradient(90deg,var(--blue),transparent);}
+.room-card.deluxe::before{background:linear-gradient(90deg,var(--gold),transparent);}
+.room-card.suite::before{background:linear-gradient(90deg,var(--purple),transparent);}
+
+.badge{font-family:'Montserrat',sans-serif;font-size:0.58rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;padding:0.25rem 0.75rem;border-radius:20px;display:inline-flex;align-items:center;gap:5px;margin-bottom:0.8rem;}
+.standard .badge{background:rgba(74,143,255,0.12);color:var(--blue);border:1px solid rgba(74,143,255,0.25);}
+.deluxe   .badge{background:rgba(212,168,71,0.12);color:var(--gold);border:1px solid rgba(212,168,71,0.25);}
+.suite    .badge{background:rgba(160,106,255,0.12);color:var(--purple);border:1px solid rgba(160,106,255,0.25);}
+
+.room-num{font-family:'Montserrat',sans-serif;font-size:2.4rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:0.3rem;letter-spacing:-0.03em;}
+.room-price{font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:1rem;letter-spacing:0.02em;}
+.room-price span{font-size:0.65rem;color:var(--muted);font-weight:400;}
+.room-amenities{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.amenity{font-size:0.58rem;font-weight:600;letter-spacing:0.08em;color:var(--muted);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:0.2rem 0.5rem;}
+.room-status{display:flex;align-items:center;gap:7px;font-size:0.62rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;}
+.dot{width:7px;height:7px;border-radius:50%;}
+.avail .dot{background:var(--success);box-shadow:0 0 8px var(--success);}
+.occup .dot{background:var(--danger);box-shadow:0 0 8px var(--danger);}
+.avail{color:var(--success);}
+.occup{color:var(--danger);}
+
+/* FORM */
+.form-wrap{max-width:500px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;}
+.form-wrap h3{font-family:'Montserrat',sans-serif;font-size:1.3rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:var(--text);margin-bottom:0.4rem;}
+.form-wrap p{font-size:0.72rem;font-weight:400;color:var(--muted);letter-spacing:0.08em;margin-bottom:2rem;line-height:1.6;}
+.field{margin-bottom:1.4rem;}
+label{display:block;font-size:0.62rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.55rem;}
+input,select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Montserrat',sans-serif;font-size:0.88rem;font-weight:500;padding:0.85rem 1.1rem;border-radius:10px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;appearance:none;}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,71,0.1);}
+input::placeholder{color:var(--muted);font-weight:400;}
+select option{background:var(--card);}
+.cost-preview{background:rgba(212,168,71,0.07);border:1px solid rgba(212,168,71,0.2);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:none;font-size:0.8rem;font-weight:600;color:var(--gold);letter-spacing:0.04em;}
+
+.btn{font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.9rem 2rem;border:none;border-radius:10px;cursor:pointer;transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07080f;box-shadow:0 4px 20px rgba(212,168,71,0.35);}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(212,168,71,0.45);}
+.btn-red{background:transparent;color:var(--danger);border:1px solid rgba(240,92,110,0.35);font-size:0.65rem;padding:0.5rem 1rem;}
+.btn-red:hover{background:rgba(240,92,110,0.08);border-color:var(--danger);}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;right:2rem;padding:1rem 1.5rem;border-radius:12px;font-family:'Montserrat',sans-serif;font-size:0.76rem;font-weight:600;letter-spacing:0.04em;z-index:999;display:none;max-width:340px;animation:slideUp 0.3s ease;backdrop-filter:blur(12px);}
+#toast.success{background:rgba(61,214,140,0.12);border:1px solid rgba(61,214,140,0.35);color:var(--success);}
+#toast.error{background:rgba(240,92,110,0.12);border:1px solid rgba(240,92,110,0.35);color:var(--danger);}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* CANCEL */
+.cancel-grid{display:flex;flex-direction:column;gap:0.9rem;max-width:640px;}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.6rem;display:flex;align-items:center;justify-content:space-between;transition:border-color 0.2s,transform 0.2s;}
+.ccard:hover{border-color:rgba(240,92,110,0.3);transform:translateX(4px);}
+.cinfo{display:flex;flex-direction:column;gap:5px;}
+.cname{font-weight:700;font-size:0.95rem;letter-spacing:0.02em;color:var(--text);}
+.cmeta{font-size:0.65rem;font-weight:500;color:var(--muted);letter-spacing:0.08em;}
+
+/* TABLE */
+.table-wrap{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface);}
+th{padding:1rem 1.3rem;text-align:left;font-family:'Montserrat',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+td{padding:1rem 1.3rem;font-family:'Montserrat',sans-serif;font-size:0.82rem;font-weight:500;border-bottom:1px solid rgba(30,32,56,0.6);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background 0.15s;}
+tbody tr:hover td{background:rgba(212,168,71,0.03);}
+.pill{font-size:0.58rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:0.22rem 0.7rem;border-radius:20px;}
+.pill-active{background:rgba(61,214,140,0.12);color:var(--success);border:1px solid rgba(61,214,140,0.3);}
+.pill-cancelled{background:rgba(240,92,110,0.12);color:var(--danger);border:1px solid rgba(240,92,110,0.3);}
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted);}
+.empty .icon{font-size:2.5rem;opacity:0.25;margin-bottom:0.8rem;}
+.empty p{font-size:0.72rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;}
+
+/* ALREADY BOOKED MODAL */
+.booked-overlay{position:fixed;inset:0;z-index:500;background:rgba(7,8,15,0.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.35s;}
+.booked-overlay.show{opacity:1;pointer-events:all;}
+.booked-box{background:var(--card);border:1px solid rgba(240,92,110,0.35);border-radius:24px;padding:3rem 2.8rem;max-width:400px;width:90%;text-align:center;transform:scale(0.85) translateY(20px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;}
+.booked-overlay.show .booked-box{transform:scale(1) translateY(0);}
+.booked-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--danger),transparent);}
+.booked-box::after{content:'';position:absolute;inset:0;border-radius:24px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(240,92,110,0.07),transparent 70%);pointer-events:none;}
+.booked-icon{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#f05c6e,#ff8a96);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;box-shadow:0 0 0 12px rgba(240,92,110,0.12),0 0 0 24px rgba(240,92,110,0.05);animation:pulse-red 2s infinite;}
+@keyframes pulse-red{0%{box-shadow:0 0 0 0 rgba(240,92,110,0.5),0 0 0 0 rgba(240,92,110,0.2);}70%{box-shadow:0 0 0 14px rgba(240,92,110,0),0 0 0 28px rgba(240,92,110,0);}100%{box-shadow:0 0 0 0 rgba(240,92,110,0),0 0 0 0 rgba(240,92,110,0);}}
+.booked-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--text);margin-bottom:0.4rem;}
+.booked-title em{font-style:italic;color:var(--danger);-webkit-text-fill-color:var(--danger);}
+.booked-sub{font-size:0.68rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.8rem;}
+.booked-info{background:rgba(240,92,110,0.06);border:1px solid rgba(240,92,110,0.18);border-radius:12px;padding:1rem 1.5rem;margin-bottom:1.8rem;font-size:0.78rem;font-weight:500;color:var(--muted);line-height:1.7;}
+.booked-info strong{color:var(--danger);font-weight:700;}
+.booked-close{font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.85rem 2.5rem;border:1px solid rgba(240,92,110,0.4);border-radius:10px;cursor:pointer;background:transparent;color:var(--danger);transition:all 0.25s;}
+.booked-close:hover{background:rgba(240,92,110,0.1);border-color:var(--danger);}
+
+/* CONFIRM MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(7,8,15,0.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.35s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal-box{background:var(--card);border:1px solid rgba(212,168,71,0.3);border-radius:24px;padding:3rem 2.8rem;max-width:420px;width:90%;text-align:center;transform:scale(0.85) translateY(20px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;}
+.modal-overlay.show .modal-box{transform:scale(1) translateY(0);}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),transparent);}
+.modal-box::after{content:'';position:absolute;inset:0;border-radius:24px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(212,168,71,0.08),transparent 70%);pointer-events:none;}
+.confirm-icon{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;box-shadow:0 0 0 12px rgba(212,168,71,0.12),0 0 0 24px rgba(212,168,71,0.05);animation:pulse-ring 2s infinite;}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(212,168,71,0.4),0 0 0 0 rgba(212,168,71,0.15);}70%{box-shadow:0 0 0 14px rgba(212,168,71,0),0 0 0 28px rgba(212,168,71,0);}100%{box-shadow:0 0 0 0 rgba(212,168,71,0),0 0 0 0 rgba(212,168,71,0);}}
+.confirm-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--text);margin-bottom:0.4rem;letter-spacing:0.02em;}
+.confirm-title em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.confirm-sub{font-size:0.68rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.8rem;}
+.confirm-details{background:rgba(212,168,71,0.06);border:1px solid rgba(212,168,71,0.15);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:1.8rem;display:flex;flex-direction:column;gap:0.7rem;}
+.confirm-row{display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;}
+.confirm-row .lbl{color:var(--muted);font-weight:500;letter-spacing:0.08em;text-transform:uppercase;font-size:0.62rem;}
+.confirm-row .val{color:var(--text);font-weight:700;letter-spacing:0.03em;}
+.confirm-row .val.gold{color:var(--gold);}
+.modal-close{font-family:'Montserrat',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.85rem 2.5rem;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07080f;box-shadow:0 4px 20px rgba(212,168,71,0.35);transition:all 0.25s;}
+.modal-close:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(212,168,71,0.45);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="https://assets.simplotel.com/simplotel/image/upload/x_0,y_0,w_624,h_225,r_0,c_crop,q_80,dpr_1,f_auto,fl_progressive/w_355,h_200,f_auto,c_fit/srm-hotel-pvt-ltd/SRM_Logo" alt="SRM Hotel Logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'"/>
+    <div id="logoFallback" style="display:none;width:44px;height:44px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:10px;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:0 4px 20px rgba(212,168,71,0.35)">✦</div>
+    <div class="logo-info">
+      <div class="logo-name">SRM HOTEL</div>
+      <div class="logo-sub">Premium Experience · Chennai</div>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="show('rooms',this)">🏨 Rooms</button>
+    <button onclick="show('book',this)">📋 Book</button>
+    <button onclick="show('cancel',this)">❌ Cancel</button>
+    <button onclick="show('reservations',this)">📊 Records</button>
+  </nav>
+</header>
+
+<main>
+<!-- ROOMS -->
+<section id="rooms" class="section active">
+  <div class="page-title">
+    <h2>Our <em>Rooms</em></h2>
+    <div class="gold-line"></div>
+    <p>Elegantly crafted accommodations</p>
+  </div>
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="rooms-grid" id="roomsGrid"></div>
+</section>
+
+<!-- BOOK -->
+<section id="book" class="section">
+  <div class="page-title">
+    <h2>New <em>Reservation</em></h2>
+    <div class="gold-line"></div>
+    <p>Reserve your perfect room</p>
+  </div>
+  <div class="form-wrap">
+    <h3>Book a Room ✦</h3>
+    <p>Fill in the details below to confirm your stay at SRM Hotel, Chennai</p>
+    <div class="field">
+      <label>Guest Full Name</label>
+      <input id="guestName" type="text" placeholder="Enter guest name"/>
+    </div>
+    <div class="field">
+      <label>Select Room</label>
+      <select id="roomSel" onchange="updatePreview()"></select>
+    </div>
+    <div class="field">
+      <label>Number of Nights</label>
+      <input id="nights" type="number" min="1" placeholder="e.g. 3" oninput="updatePreview()"/>
+    </div>
+    <div class="cost-preview" id="costPreview"></div>
+    <button class="btn btn-gold" onclick="bookRoom()">✦ Confirm Reservation</button>
+  </div>
+</section>
+
+<!-- CANCEL -->
+<section id="cancel" class="section">
+  <div class="page-title">
+    <h2>Cancel <em>Booking</em></h2>
+    <div class="gold-line"></div>
+    <p>Manage active reservations</p>
+  </div>
+  <div class="cancel-grid" id="cancelGrid"></div>
+</section>
+
+<!-- RECORDS -->
+<section id="reservations" class="section">
+  <div class="page-title">
+    <h2>All <em>Records</em></h2>
+    <div class="gold-line"></div>
+    <p>Complete reservation history</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Guest</th><th>Room</th><th>Type</th><th>Nights</th><th>Total</th><th>Status</th></tr>
+      </thead>
+      <tbody id="tBody"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<div id="toast"></div>
+
+<!-- ALREADY BOOKED MODAL -->
+<div class="booked-overlay" id="bookedModal">
+  <div class="booked-box">
+    <div class="booked-icon">🚫</div>
+    <div class="booked-title">Already <em>Occupied!</em></div>
+    <div class="booked-sub">This room is unavailable</div>
+    <div class="booked-info" id="bookedInfo"></div>
+    <button class="booked-close" onclick="closeBookedModal()">✕ Go Back</button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="confirm-icon">✓</div>
+    <div class="confirm-title">Booking <em>Confirmed!</em></div>
+    <div class="confirm-sub">Your reservation is all set</div>
+    <div class="confirm-details" id="confirmDetails"></div>
+    <button class="modal-close" onclick="closeModal()">✦ Done</button>
+  </div>
+</div>
+
+<script>
+const BASE='https://assets.simplotel.com/simplotel/image/upload/w_5000,h_3333/x_0,y_260,w_5000,h_2813,r_0,c_crop/q_80,w_800,dpr_1,f_auto,fl_progressive,c_limit/srm-hotel-maraimalai-nagar-chennai/';
+const ROOMS=[
+  {num:101,type:'Standard',price:5000,img:BASE+'Premium_Twin_Bed-1_acwbm8',amenities:['Free WiFi','AC','TV','Safe']},
+  {num:102,type:'Standard',price:5000,img:BASE+'Premium_Twin_Bed-1_acwbm8',amenities:['Free WiFi','AC','TV','Safe']},
+  {num:201,type:'Deluxe',  price:8000,img:BASE+'Premium_King_Bed_1_pq4bwq',amenities:['King Bed','Free WiFi','AC','Mini Bar']},
+  {num:202,type:'Deluxe',  price:8000,img:BASE+'Premium_King_Bed_1_pq4bwq',amenities:['King Bed','Free WiFi','AC','Mini Bar']},
+  {num:301,type:'Suite',   price:15000,img:'https://assets.simplotel.com/simplotel/image/upload/w_5000,h_3099/x_0,y_143,w_5000,h_2813,r_0,c_crop/q_80,w_800,dpr_1,f_auto,fl_progressive,c_limit/srm-hotel-maraimalai-nagar-chennai/SRM_Hotel_Maram_Malai_Nagar_Chennai_8_ntndzn',amenities:['Pool View','King Bed','Lounge','Butler']},
+  {num:302,type:'Suite',   price:15000,img:'https://assets.simplotel.com/simplotel/image/upload/w_5000,h_3099/x_0,y_143,w_5000,h_2813,r_0,c_crop/q_80,w_800,dpr_1,f_auto,fl_progressive,c_limit/srm-hotel-maraimalai-nagar-chennai/SRM_Hotel_Maram_Malai_Nagar_Chennai_8_ntndzn',amenities:['Pool View','King Bed','Lounge','Butler']},
+];
+const typeColor={Standard:'var(--blue)',Deluxe:'var(--gold)',Suite:'var(--purple)'};
+let rooms=ROOMS.map(r=>({...r,avail:true}));
+let reservations=[];let nid=1;
+const $=id=>document.getElementById(id);
+function money(n){return'₹'+n.toLocaleString('en-IN');}
+
+function toast(msg,type='success'){
+  const t=$('toast');t.textContent=msg;t.className=type;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3400);
+}
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  $(id).classList.add('active');btn.classList.add('active');renderAll();
+}
+
+function renderRooms(){
+  const avail=rooms.filter(r=>r.avail).length;
+  const rev=reservations.filter(r=>!r.cancelled).reduce((s,r)=>s+r.cost,0);
+  $('statsBar').innerHTML=[
+    ['Total Rooms',rooms.length,'var(--gold)'],
+    ['Available',avail,'var(--success)'],
+    ['Occupied',rooms.length-avail,'var(--danger)'],
+    ['Revenue',money(rev),'var(--gold)'],
+  ].map(([l,v,c])=>`<div class="stat-card"><div class="stat-val" style="color:${c}">${v}</div><div class="stat-lbl">${l}</div></div>`).join('');
+
+  $('roomsGrid').innerHTML=rooms.map(r=>`
+    <div class="room-card ${r.type.toLowerCase()}">
+      <div class="room-img-wrap">
+        <img class="room-img" src="${r.img}" alt="Room ${r.num}" loading="lazy" onerror="this.src='https://assets.simplotel.com/simplotel/image/upload/w_5000,h_3333/x_0,y_260,w_5000,h_2813,r_0,c_crop/q_80,w_800,dpr_1,f_auto,fl_progressive,c_limit/srm-hotel-maraimalai-nagar-chennai/SRM_Hotel_Maram_Malai_Nagar_Chennai_12_b5uf9y_(1)'"/>
+      </div>
+      <div class="room-body">
+        <div class="badge">${{Standard:'🔷',Deluxe:'✦',Suite:'💎'}[r.type]} ${r.type}</div>
+        <div class="room-num">${r.num}</div>
+        <div class="room-price">${money(r.price)} <span>per night</span></div>
+        <div class="room-amenities">${r.amenities.map(a=>`<span class="amenity">${a}</span>`).join('')}</div>
+        <div class="room-status ${r.avail?'avail':'occup'}">
+          <div class="dot"></div>${r.avail?'Available':'Occupied'}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderBookSelect(){
+  const avail=rooms.filter(r=>r.avail);
+  $('roomSel').innerHTML=avail.length
+    ? avail.map(r=>`<option value="${r.num}">Room ${r.num} — ${r.type} · ${money(r.price)}/night</option>`).join('')
+    : `<option disabled>No rooms available</option>`;
+  updatePreview();
+}
+
+function updatePreview(){
+  const n=parseInt($('nights').value);
+  const sel=rooms.find(r=>r.num===parseInt($('roomSel').value));
+  const el=$('costPreview');
+  if(sel&&n>0){el.style.display='block';el.innerHTML=`✦ Estimated Total: <strong>${money(sel.price*n)}</strong> &nbsp;(${n} night${n>1?'s':''} × ${money(sel.price)})`;}
+  else el.style.display='none';
+}
+
+function bookRoom(){
+  const name=$('guestName').value.trim();
+  const roomNo=parseInt($('roomSel').value);
+  const nights=parseInt($('nights').value);
+  if(!name) return toast('Please enter the guest name.','error');
+  if(!roomNo) return toast('Please select a room.','error');
+  if(!nights||nights<1) return toast('Enter a valid number of nights.','error');
+  const room=rooms.find(r=>r.num===roomNo);
+  if(!room?.avail){
+    const existing=reservations.find(r=>r.num===roomNo&&!r.cancelled);
+    $('bookedInfo').innerHTML=`Room <strong>No. ${roomNo}</strong> is currently occupied.<br>${existing?`Booked by <strong>${existing.guest}</strong> for <strong>${existing.nights} night${existing.nights>1?'s':''}</strong>.`:''}<br><br>Please select a different room.`;
+    $('bookedModal').classList.add('show');return;
+  }
+  room.avail=false;
+  const cost=room.price*nights;
+  reservations.push({id:nid++,guest:name,num:room.num,type:room.type,nights,cost,cancelled:false});
+  $('guestName').value='';$('nights').value='';
+  renderAll();
+  $('confirmDetails').innerHTML=`
+    <div class="confirm-row"><span class="lbl">Guest</span><span class="val">${name}</span></div>
+    <div class="confirm-row"><span class="lbl">Room</span><span class="val">No. ${room.num} — ${room.type}</span></div>
+    <div class="confirm-row"><span class="lbl">Duration</span><span class="val">${nights} Night${nights>1?'s':''}</span></div>
+    <div class="confirm-row"><span class="lbl">Total Amount</span><span class="val gold">${money(cost)}</span></div>`;
+  $('confirmModal').classList.add('show');
+}
+
+function closeBookedModal(){$('bookedModal').classList.remove('show');}
+function closeModal(){$('confirmModal').classList.remove('show');}
+
+function renderCancel(){
+  const active=reservations.filter(r=>!r.cancelled);
+  if(!active.length){$('cancelGrid').innerHTML=`<div class="empty"><div class="icon">🔍</div><p>No active reservations</p></div>`;return;}
+  $('cancelGrid').innerHTML=active.map(r=>`
+    <div class="ccard">
+      <div class="cinfo">
+        <div class="cname">${r.guest}</div>
+        <div class="cmeta">Room ${r.num} · ${r.type} · ${r.nights} night${r.nights>1?'s':''} · ${money(r.cost)}</div>
+      </div>
+      <button class="btn btn-red" onclick="cancelRes(${r.id})">✕ Cancel</button>
+    </div>`).join('');
+}
+
+function cancelRes(id){
+  const r=reservations.find(x=>x.id===id);
+  if(!r||r.cancelled)return;
+  r.cancelled=true;
+  const room=rooms.find(x=>x.num===r.num);
+  if(room)room.avail=true;
+  renderAll();
+  toast(`Reservation for ${r.guest} cancelled.`,'error');
+}
+
+function renderTable(){
+  if(!reservations.length){$('tBody').innerHTML=`<tr><td colspan="7"><div class="empty"><div class="icon">📋</div><p>No reservations yet</p></div></td></tr>`;return;}
+  $('tBody').innerHTML=reservations.map(r=>`
+    <tr>
+      <td style="color:var(--muted);font-size:0.7rem;font-weight:600">#${String(r.id).padStart(3,'0')}</td>
+      <td style="font-weight:600">${r.guest}</td>
+      <td style="font-weight:600">${r.num}</td>
+      <td style="color:${typeColor[r.type]};font-weight:600">${r.type}</td>
+      <td>${r.nights}</td>
+      <td style="color:var(--gold);font-weight:700">${money(r.cost)}</td>
+      <td><span class="pill ${r.cancelled?'pill-cancelled':'pill-active'}">${r.cancelled?'Cancelled':'Active'}</span></td>
+    </tr>`).join('');
+}
+
+function renderAll(){renderRooms();renderBookSelect();renderCancel();renderTable();}
+renderAll();
+</script>
+</body>
+</html>
